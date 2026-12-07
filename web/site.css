@@ -1,8 +1,8 @@
-/* Shared styles for the workbench home and lesson pages. Tokens match the
+/* Shared styles for every page of the workspace. Tokens match the
    ledger (checks.html) so the three read as one site. */
 :root {
   --paper:#eceff5; --surface:#fff; --rule:#d0d6e2; --ink:#131720; --ink-2:#4b5364;
-  --ink-3:#6b7486; --accent:#23407a; --ok:#1b6152; --ok-bg:#d3e7e1;
+  --ink-3:#5f6879; --accent:#23407a; --ok:#1b6152; --ok-bg:#d3e7e1;
   --bad:#8d3123; --bad-bg:#f2ddd8; --warn:#7a590f; --warn-bg:#eee4cb;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -20,7 +20,7 @@ body {
 }
 a { color:var(--accent); }
 a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-.wrap { max-width:44rem; margin:0 auto; padding:3rem 1rem 5rem; }
+.wrap { max-width:44rem; margin:0 auto; padding:2rem 1rem 5rem; }
 h1 { font-size:2rem; line-height:1.2; margin:0 0 .5rem; letter-spacing:-.02em; }
 h2 { font-size:1.25rem; margin:0 0 .75rem; }
 h3 { font-size:1rem; margin:1.25rem 0 .5rem; }
@@ -41,22 +41,43 @@ code, .mono { font-family:var(--mono); font-size:.9em; }
   border:1px solid var(--ok); color:var(--ok); border-radius:2px; text-decoration:none;
 }
 
-/* Home path */
-.path { list-style:none; padding:0; margin:0 0 2.5rem; display:grid; gap:.75rem; }
-.path-step {
-  display:grid; grid-template-columns:2.25rem 1fr; gap:.25rem 1rem; align-items:start;
-  background:var(--surface); border:1px solid var(--rule); border-radius:4px;
-  padding:1rem 1.25rem; color:inherit; text-decoration:none;
+/* Site menu, on every page */
+.site-nav {
+  display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; align-items:baseline;
+  max-width:44rem; margin:0 auto; padding:1rem 1rem 0; font-size:.875rem;
 }
-a.path-step:hover { border-color:var(--accent); }
-.path-step .num { font:600 1.5rem/1 var(--mono); color:var(--accent); grid-row:span 3; padding-top:.15rem; }
-.path-step .title { font-weight:600; }
-.path-step .blurb { color:var(--ink-2); font-size:.9375rem; }
-.path-step .meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
-.path-step.unavailable { opacity:.7; }
-.path-step.unavailable .num { color:var(--ink-3); }
+.site-nav a { color:var(--ink-2); text-decoration:none; }
+.site-nav a:hover { color:var(--accent); text-decoration:underline; }
+.site-nav a[aria-current="page"] { color:var(--ink); font-weight:600; }
+.site-nav .brand { font-weight:600; color:var(--ink); margin-right:auto; }
+
+/* Home results */
+.wrap > section { margin:0 0 2.5rem; }
+.path-note { color:var(--ink-2); font-size:.9375rem; margin:-.25rem 0 1rem; }
+.results { list-style:none; padding:0; margin:0; display:grid; gap:.75rem; }
+.result {
+  display:grid; gap:.25rem; background:var(--surface); border:1px solid var(--rule);
+  border-radius:4px; padding:1rem 1.25rem;
+}
+.result .title { font-weight:600; font-size:1.0625rem; }
+.result a.title { text-decoration:none; }
+.result a.title:hover { text-decoration:underline; }
+.result .facts { font:500 .75rem/1.6 var(--mono); color:var(--ink-3); letter-spacing:.02em; }
+.result .blurb { color:var(--ink-2); font-size:.9375rem; }
+.result .meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-top:.25rem; }
+.result.unavailable .title { color:var(--ink-2); }
+a.label-chip { text-decoration:none; }
+a.label-chip:hover { text-decoration:underline; }
 .soon { font:500 .75rem/1.6 var(--mono); color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; }
-#news { border-top:1px solid var(--rule); padding-top:1.5rem; }
+#news { border-top:1px solid var(--rule); padding-top:1rem; }
+.news-status { font:500 .8125rem/1.6 var(--mono); color:var(--ink-3); margin:0; }
+
+/* Labels page */
+.label-key { display:grid; grid-template-columns:max-content 1fr; gap:.75rem 1rem; align-items:baseline; margin:0 0 2.5rem; }
+.label-key dt { margin:0; scroll-margin-top:1rem; }
+.label-key dd { margin:0; color:var(--ink-2); }
+.label-key dt:target .label-chip { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:30rem) { .label-key { grid-template-columns:1fr; } .label-key dd { margin-bottom:.5rem; } }
 
 /* Lessons */
 .lesson section { margin:0 0 2.25rem; }
@@ -103,7 +124,6 @@ a.path-step:hover { border-color:var(--accent); }
 .news-trust { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
 .news-sources { font-size:.875rem; overflow-wrap:anywhere; }
 .news-empty { color:var(--ink-3); font-style:italic; }
-.news-checked { font:500 .75rem/1.6 var(--mono); color:var(--ink-3); margin:.5rem 0 0; }
 .byline { font-size:.8125rem; color:var(--ink-3); }
 
 /* Sendov drag-the-dots picture */
@@ -119,3 +139,7 @@ a.path-step:hover { border-color:var(--accent); }
 .sv-key-spot { color:var(--warn); }
 .sv-readout { font:.875rem/1.8 var(--mono); margin:0 0 .75rem; padding-left:1.25rem; }
 #sv-reset { font:inherit; padding:.3rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--ink); cursor:pointer; }
+
+/* Readable measure and no one-word last lines (Impeccable: line-length, straggler) */
+.lesson p, .lesson li, .lesson dd { max-width:58ch; }
+p, li, dd { text-wrap:pretty; }

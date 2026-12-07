@@ -7,9 +7,9 @@ await import('../../web/lessons.js');
 await import('../../web/lesson-model.js');
 const { LESSONS, TRUST_LABELS, pathModel, lessonHeaderModel } = globalThis;
 
-test('lessons are four, positions 1-4, labels known, every lesson sourced', () => {
-  assert.deepEqual(LESSONS.map((l) => l.slug), ['euler', 'jacobian', 'sendov', 'navier-stokes']);
-  assert.deepEqual(LESSONS.map((l) => l.position), [1, 2, 3, 4]);
+test('lessons are six, positions 1-6, labels known, every lesson sourced', () => {
+  assert.deepEqual(LESSONS.map((l) => l.slug), ['euler', 'jacobian', 'sendov', 'navier-stokes', 'riemann-hypothesis', 'matrix-multiplication']);
+  assert.deepEqual(LESSONS.map((l) => l.position), [1, 2, 3, 4, 5, 6]);
   for (const l of LESSONS) {
     assert.ok(l.label in TRUST_LABELS, l.slug);
     assert.ok(l.sources.length >= 1 && l.sources.every((s) => /^https:\/\//.test(s.url)), l.slug);
@@ -41,7 +41,8 @@ test('badge only for CONFIRMED; absent results or a non-confirmed fixture give n
 test('prev/next skip unavailable lessons; ends have none', () => {
   const lessons = LESSONS.map((l) => ({ ...l, available: true }));
   assert.equal(lessonHeaderModel(lessons, undefined, 'euler').prev, null);
-  assert.equal(lessonHeaderModel(lessons, undefined, 'navier-stokes').next, null);
+  assert.equal(lessonHeaderModel(lessons, undefined, 'matrix-multiplication').next, null);
+  assert.equal(lessonHeaderModel(LESSONS, undefined, 'navier-stokes').next, null); // 5 and 6 have no page yet
   assert.equal(lessonHeaderModel(lessons, undefined, 'euler').next.href, 'jacobian.html');
   assert.equal(lessonHeaderModel(LESSONS, undefined, 'euler').next.href, 'jacobian.html'); // P3: all four lessons live
 });
@@ -51,6 +52,22 @@ test('labelText and confirmed come through for every lesson', () => {
   assert.equal(p[0].labelText, 'Refereed');
   assert.equal(p[3].labelText, 'Unverified claim');
   assert.equal(p[3].confirmed, true); // P4: confirmed against primary sources (docs/sources/navier-stokes.md)
+});
+
+test('homeModel: AI-era results newest first, background lessons apart', () => {
+  const { results, startHere } = globalThis.homeModel(LESSONS);
+  assert.deepEqual(startHere.map((p) => p.slug), ['euler']);
+  assert.ok(!results.some((p) => p.startHere));
+  const dates = results.map((p) => p.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(results[0].slug, 'matrix-multiplication');
+  for (const l of LESSONS) assert.match(l.date, /^\d{4}(-\d{2}(-\d{2})?)?$/, l.slug);
+});
+
+test('homeModel breaks a date tie by path position, later first', () => {
+  const tied = LESSONS.map((l) => ({ ...l, date: '2026-01' }));
+  const slugs = globalThis.homeModel(tied).results.map((p) => p.slug);
+  assert.deepEqual(slugs, ['matrix-multiplication', 'riemann-hypothesis', 'navier-stokes', 'sendov', 'jacobian']);
 });
 
 test('lesson-header.js imports in Node without touching the DOM', async () => {
@@ -95,4 +112,35 @@ test('Jacobian metadata is confirmed from primary sources', () => {
   assert.match(urls, /isa-afp\.org\/entries\/Jacobian_Counterexample/);
   assert.match(urls, /x\.com\/__alpoge__\/status\/2079028340955197566/);
   assert.match(urls, /github\.com\/(DrAlexHarrison\/jacobian-anatomy|deancureton\/jacobian)/);
+});
+
+// Every step on the home path carries the same facts in the same order, so the
+// path reads as a ledger: what kind of claim, when, and who made it.
+test('pathModel gives every step its kind, date and claimants', () => {
+  for (const p of pathModel(LESSONS)) {
+    assert.ok(['Proof', 'Counterexample'].includes(p.kindText), p.slug);
+    assert.ok(typeof p.announced === 'string' && p.announced.trim() !== '', p.slug);
+    assert.ok(typeof p.claimants === 'string' && p.claimants.trim() !== '', p.slug);
+  }
+});
+
+test('Riemann hypothesis: on the path, computer-checked, not yet a lesson', () => {
+  const rh = LESSONS.find((l) => l.slug === 'riemann-hypothesis');
+  assert.equal(rh.available, false);
+  assert.equal(rh.label, 'computer-checked');
+  assert.equal(rh.confirmed, false); // flips when docs/sources/riemann-hypothesis.md exists
+  assert.match(rh.claimants, /Alpöge/);
+  assert.match(rh.claimants, /Claude/);
+  assert.match(rh.sources[0].url, /^https:\/\/alpo\.ge\//); // primary source first
+});
+
+// The lower bound has no independent check yet, and OpenAI's Lean covers only
+// division-free circuits, so this is a claim and must read like one.
+test('matrix multiplication: an unverified claim, never "solved"', () => {
+  const mm = LESSONS.find((l) => l.slug === 'matrix-multiplication');
+  assert.equal(mm.available, false);
+  assert.equal(mm.label, 'unverified');
+  assert.equal(mm.confirmed, false);
+  assert.doesNotMatch(`${mm.title} ${mm.blurb}`, /\b(solved|proved|proven)\b/i);
+  assert.match(mm.sources[0].url, /openai\/math/);
 });
