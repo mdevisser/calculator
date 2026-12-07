@@ -27,7 +27,7 @@ globalThis.renderLessonHeader = function renderLessonHeader(slug) {
   }
   if (m.checkedHere) {
     const badge = el('a', 'checked-here', '✓ Checked here');
-    badge.href = '../checks.html';
+    badge.href = `../checks.html#${globalThis.fixtureAnchor(m.checkedHere.fixture)}`;
     badge.title = `This repo's own exact check of ${m.checkedHere.fixture} returns ${m.checkedHere.verdict}`;
     row.appendChild(badge);
   }

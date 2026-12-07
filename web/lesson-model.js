@@ -67,3 +67,39 @@ globalThis.lessonHeaderModel = function lessonHeaderModel(lessons, results, slug
     sources: lesson.sources,
   };
 };
+
+// The ledger's row anchor for a fixture: "jacobian/alpoge-2026" becomes
+// "jacobian-alpoge-2026", so a lesson's "Checked here" badge can land on its row.
+globalThis.fixtureAnchor = function fixtureAnchor(fixture) {
+  return fixture.replace(/[^A-Za-z0-9]+/g, '-');
+};
+
+// Checks that belong to no lesson yet. Named here so the ledger never shows a
+// bare module name; DGG is Goemans' cost conjecture, not the DGG theorem.
+const UNLESSONED_TITLES = { dgg: "Goemans' cost conjecture (unsplittable flow)" };
+
+// The ledger grouped by result, in the home page's order: a module belongs to
+// the lesson whose checkedHere fixture it holds. Modules with no lesson come
+// last, under "Checked here, not yet a lesson". Row order within a module is
+// the committed order.
+globalThis.ledgerModel = function ledgerModel(lessons, results) {
+  const byProblem = new Map();
+  for (const r of results.results) {
+    if (!byProblem.has(r.problem)) byProblem.set(r.problem, []);
+    byProblem.get(r.problem).push(r);
+  }
+  const home = globalThis.homeModel(lessons);
+  const lessonGroups = [];
+  for (const p of [...home.results, ...home.startHere]) {
+    const l = lessons.find((x) => x.slug === p.slug);
+    const problem = l.checkedHere ? l.checkedHere.split('/')[0] : null;
+    if (problem && byProblem.has(problem)) {
+      lessonGroups.push({ problem, title: l.title, href: p.href, rows: byProblem.get(problem) });
+      byProblem.delete(problem);
+    }
+  }
+  const unlessoned = [...byProblem].map(([problem, rows]) => ({
+    problem, title: UNLESSONED_TITLES[problem] ?? problem, href: null, rows,
+  }));
+  return { lessonGroups, unlessoned };
+};

@@ -27,6 +27,7 @@
   .wrap { max-width:60rem; margin:0 auto; padding:2rem 1.25rem 5rem; }
   .site-nav { max-width:60rem; padding-left:1.25rem; padding-right:1.25rem; }
   h1 { font-size:2rem; margin:0 0 .5rem; letter-spacing:-.02em; }
+  .intro { color:var(--ink-2); margin:0 0 .25rem; max-width:62ch; }
   .sub { color:var(--ink-2); margin:0 0 2.5rem; }
   .sub a { color:var(--accent); }
   .panel {
@@ -45,7 +46,14 @@
     border-bottom:1px solid var(--rule);
   }
   td { padding:.625rem .75rem .625rem 0; border-bottom:1px solid var(--rule); vertical-align:top; }
-  .cand { font-family:var(--mono); font-size:.8125rem; }
+  .cand .claim { font-size:.875rem; max-width:44ch; }
+  .fixture-id { font:.75rem/1.6 var(--mono); color:var(--ink-3); margin-top:.25rem; }
+  .panel h2 a { text-decoration:none; }
+  .panel h2 a:hover { text-decoration:underline; }
+  .module { font:.75rem/1.6 var(--mono); color:var(--ink-3); margin:0 0 1rem; }
+  .section-head { font-size:1.25rem; margin:2.5rem 0 1rem; }
+  tr { scroll-margin-top:1rem; }
+  tr:target td { background:var(--paper); }
   .chip {
     display:inline-block; font:600 .6875rem/1.6 var(--mono); letter-spacing:.08em;
     padding:.125rem .5rem; border-radius:2px; white-space:nowrap;
@@ -79,6 +87,7 @@
 </nav>
 <main class="wrap">
   <h1>Check ledger</h1>
+  <p class="intro">This workspace's own exact checks, grouped by result. Only counterexamples can be checked here; proofs rest on their <a href="labels.html">trust label</a>.</p>
   <p class="sub" id="summary"></p>
   <div id="panels"></div>
   <footer>
@@ -88,6 +97,8 @@
   </footer>
 </main>
 <script src="./results.js"></script>
+<script src="./lessons.js"></script>
+<script src="./lesson-model.js"></script>
 <script>
   const report = globalThis.RESULTS;
   const el = (tag, cls, text) => {
@@ -127,32 +138,47 @@
       summary.appendChild(el('span', 'surprise', ' · ' + report.unexpected + ' unexpected'));
     }
 
-    const byProblem = new Map();
-    for (const r of report.results) {
-      if (!byProblem.has(r.problem)) byProblem.set(r.problem, []);
-      byProblem.get(r.problem).push(r);
-    }
-
+    // Grouped by result, in the home page's order; checks with no lesson last.
+    const ledger = ledgerModel(globalThis.LESSONS, report);
     const panels = document.getElementById('panels');
-    for (const [problem, rows] of byProblem) {
-      const panel = el('div', 'panel');
-      panel.appendChild(el('h2', null, problem));
+    const groups = [...ledger.lessonGroups];
+    if (ledger.unlessoned.length > 0) groups.push('unlessoned', ...ledger.unlessoned);
+    for (const group of groups) {
+      if (group === 'unlessoned') {
+        panels.appendChild(el('h2', 'section-head', 'Checked here, not yet a lesson'));
+        continue;
+      }
+      const { problem, rows } = group;
+      const panel = el('section', 'panel');
+      panel.id = problem;
+      const h2 = el('h2');
+      if (group.href) {
+        const a = el('a', null, group.title);
+        a.href = group.href;
+        h2.appendChild(a);
+      } else {
+        h2.textContent = group.title;
+      }
+      panel.appendChild(h2);
+      panel.appendChild(el('p', 'module', 'module ' + problem));
       const conj = rows.find((r) => r.conjecture);
       if (conj) panel.appendChild(el('p', 'conjecture', conj.conjecture));
 
       const table = el('table');
       const head = el('tr');
-      for (const label of ['Candidate', 'Verdict', 'Exhaustive', 'Provenance']) {
+      for (const label of ['What was checked', 'Verdict', 'Exhaustive', 'Provenance']) {
         head.appendChild(el('th', null, label));
       }
       table.appendChild(head);
 
       for (const r of rows) {
         const tr = el('tr');
+        tr.id = fixtureAnchor(r.fixture);
 
+        // What was checked, in words first; the fixture ID as small print.
         const cand = el('td', 'cand');
-        cand.appendChild(el('div', null, r.candidate));
-        if (r.claim) cand.appendChild(el('div', 'prov', r.claim));
+        cand.appendChild(el('div', 'claim', r.claim || r.candidate));
+        cand.appendChild(el('div', 'fixture-id', r.candidate));
 
         const details = el('details');
         details.appendChild(el('summary', null, 'trace'));
