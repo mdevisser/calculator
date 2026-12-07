@@ -81,6 +81,30 @@ test('the summary box shows a source that was read, and links the label', () => 
   assert.match(lessonHeaderModel(LESSONS, undefined, 'jacobian').mainSource.url, /isa-afp\.org/);
 });
 
+test('ledgerModel groups checks by result in home order, every fixture once', async () => {
+  const results = JSON.parse(await readFile(new URL('../../results.json', import.meta.url), 'utf8'));
+  const { lessonGroups, unlessoned } = globalThis.ledgerModel(LESSONS, results);
+  assert.deepEqual(lessonGroups.map((g) => g.problem), ['jacobian', 'euler']);
+  assert.deepEqual(lessonGroups.map((g) => g.href), ['lessons/jacobian.html', 'lessons/euler.html']);
+  assert.deepEqual(unlessoned.map((g) => [g.problem, g.href]), [['dgg', null]]);
+  // Reporting accuracy: never a bare "dgg", never the DGG theorem.
+  assert.match(unlessoned[0].title, /Goemans' cost conjecture/);
+  const shown = [...lessonGroups, ...unlessoned].flatMap((g) => g.rows.map((r) => r.fixture));
+  assert.deepEqual([...shown].sort(), results.results.map((r) => r.fixture).sort());
+  const anchors = shown.map(globalThis.fixtureAnchor);
+  assert.equal(new Set(anchors).size, anchors.length);
+  assert.equal(globalThis.fixtureAnchor('jacobian/alpoge-2026'), 'jacobian-alpoge-2026');
+});
+
+test('the "Checked here" badge lands on its own row of the ledger', async () => {
+  const src = await readFile(new URL('../../web/lesson-header.js', import.meta.url), 'utf8');
+  assert.match(src, /\.\.\/checks\.html#\$\{globalThis\.fixtureAnchor\(m\.checkedHere\.fixture\)\}/);
+  const ledger = await readFile(new URL('../../web/checks.html', import.meta.url), 'utf8');
+  assert.match(ledger, /<script src="\.\/results\.js"><\/script>\s*<script src="\.\/lessons\.js"><\/script>\s*<script src="\.\/lesson-model\.js"><\/script>/);
+  assert.match(ledger, /ledgerModel\(globalThis\.LESSONS, report\)/);
+  assert.match(ledger, /tr\.id = fixtureAnchor\(r\.fixture\)/);
+});
+
 test('lesson-header.js imports in Node without touching the DOM', async () => {
   await import('../../web/lesson-header.js');
   assert.equal(typeof globalThis.renderLessonHeader, 'function');
