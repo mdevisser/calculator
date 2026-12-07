@@ -14,10 +14,24 @@ globalThis.pathModel = function pathModel(lessons) {
       kindText: KIND_TEXT[l.kind] ?? 'Other',
       announced: l.announced,
       claimants: l.claimants,
+      date: l.date,
+      startHere: Boolean(l.startHere),
+      labelId: l.label,
       labelText: globalThis.TRUST_LABELS[l.label],
       confirmed: l.confirmed,
       href: l.available ? `lessons/${l.slug}.html` : null,
     }));
+};
+
+// Home: the AI-era results newest first, and background lessons apart under
+// "Start here". Dates are YYYY, YYYY-MM or YYYY-MM-DD, so plain string order
+// is date order; a tie falls back to path position, later first.
+globalThis.homeModel = function homeModel(lessons) {
+  const steps = globalThis.pathModel(lessons);
+  const results = steps
+    .filter((p) => !p.startHere)
+    .sort((a, b) => (a.date === b.date ? b.position - a.position : a.date < b.date ? 1 : -1));
+  return { results, startHere: steps.filter((p) => p.startHere) };
 };
 
 globalThis.lessonHeaderModel = function lessonHeaderModel(lessons, results, slug) {

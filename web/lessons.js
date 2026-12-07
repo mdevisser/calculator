@@ -3,6 +3,9 @@
 // assigns to globalThis: the page loads it by <script src> (file:// blocks modules
 // and fetch), and Node tests import it for the same side effect.
 //
+// `date` (YYYY, YYYY-MM or YYYY-MM-DD) orders the home page newest first;
+// `startHere` puts a background lesson in its own section.
+//
 // `confirmed` flips to true only after the label has been checked against primary
 // sources. `checkedHere` names a fixture; the badge renders only while that
 // fixture's committed verdict is CONFIRMED.
@@ -28,6 +31,8 @@ globalThis.LESSONS = [
     kind: 'counterexample',
     available: true,
     announced: '1966',
+    date: '1966', // sortable: newest-first on home
+    startHere: true, // background, not an AI result: shown under "Start here"
     claimants: 'L. J. Lander and T. R. Parkin',
     label: 'refereed',
     confirmed: true,
@@ -51,6 +56,7 @@ globalThis.LESSONS = [
     kind: 'counterexample',
     available: true,
     announced: '20 July 2026',
+    date: '2026-07-20', // sortable: newest-first on home
     claimants: 'Levent Alpöge, crediting Akhil Mathew and Claude Fable 5',
     label: 'computer-checked',
     confirmed: true, // docs/sources/jacobian.md: Isabelle (AFP) and two Lean formalizations prove det ≡ −2 and the collision
@@ -83,6 +89,7 @@ globalThis.LESSONS = [
     kind: 'proof',
     available: true,
     announced: 'August 2026',
+    date: '2026-08', // sortable: newest-first on home
     claimants: 'Lech Mazur, with OpenAI GPT-5.6 Pro; digested by Terence Tao',
     label: 'computer-checked',
     confirmed: true, // docs/sources/sendov.md: full statement in Lean, no sorry, standard axioms only
@@ -111,6 +118,7 @@ globalThis.LESSONS = [
     kind: 'proof',
     available: true,
     announced: 'September 2026',
+    date: '2026-09', // sortable: newest-first on home
     claimants: 'OpenAI (an unreleased internal model)',
     label: 'unverified',
     confirmed: true, // docs/sources/navier-stokes.md: Clay "apparently been settled… deliberately unhurried", no independent verification
@@ -158,6 +166,7 @@ globalThis.LESSONS = [
     kind: 'proof',
     available: false,
     announced: '20 November 2026',
+    date: '2026-11-20', // sortable: newest-first on home
     claimants: "Levent Alpöge, with Anthropic's Claude",
     // The Lean FRO/Mathlib statement certifies RH only. Alpöge also claims the
     // generalized hypothesis for Dirichlet L-functions; that part is not certified.
@@ -191,6 +200,7 @@ globalThis.LESSONS = [
     kind: 'proof',
     available: false,
     announced: '24 November 2026',
+    date: '2026-11-24', // sortable: newest-first on home
     claimants: 'OpenAI (an unnamed internal model)',
     // The 9/4 upper bound was already known and has independent expositions. The
     // new part, the matching lower bound, has none yet, and OpenAI's Lean covers

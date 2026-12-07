@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Check ledger</title>
+<link rel="stylesheet" href="./site.css">
 <style>
   :root {
     --paper:#eceff5; --surface:#fff; --rule:#d0d6e2; --ink:#131720; --ink-2:#4b5364;
@@ -23,7 +24,8 @@
     margin:0; background:var(--paper); color:var(--ink);
     font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  .wrap { max-width:60rem; margin:0 auto; padding:3rem 1.25rem 5rem; }
+  .wrap { max-width:60rem; margin:0 auto; padding:2rem 1.25rem 5rem; }
+  .site-nav { max-width:60rem; padding-left:1.25rem; padding-right:1.25rem; }
   h1 { font-size:2rem; margin:0 0 .5rem; letter-spacing:-.02em; }
   .sub { color:var(--ink-2); margin:0 0 2.5rem; }
   .sub a { color:var(--accent); }
@@ -69,17 +71,22 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="index.html">Calculator Workspace</a>
+  <a href="index.html#results">Results</a>
+  <a href="labels.html">What the labels mean</a>
+  <a href="checks.html" aria-current="page">Checks</a>
+</nav>
+<main class="wrap">
   <h1>Check ledger</h1>
   <p class="sub" id="summary"></p>
   <div id="panels"></div>
   <footer>
     Exact BigInt arithmetic, no floating point. Verdicts are recomputed by
     <code>node bin/verify.js --all</code>.
-    &middot; <a href="./index.html">home</a>
-    &middot; <a href="./calculator.html">calculator</a>
+    &middot; <a href="./calculator.html">Archive: the original calculator</a>
   </footer>
-</div>
+</main>
 <script src="./results.js"></script>
 <script>
   const report = globalThis.RESULTS;

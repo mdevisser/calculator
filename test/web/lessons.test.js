@@ -54,6 +54,22 @@ test('labelText and confirmed come through for every lesson', () => {
   assert.equal(p[3].confirmed, true); // P4: confirmed against primary sources (docs/sources/navier-stokes.md)
 });
 
+test('homeModel: AI-era results newest first, background lessons apart', () => {
+  const { results, startHere } = globalThis.homeModel(LESSONS);
+  assert.deepEqual(startHere.map((p) => p.slug), ['euler']);
+  assert.ok(!results.some((p) => p.startHere));
+  const dates = results.map((p) => p.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(results[0].slug, 'matrix-multiplication');
+  for (const l of LESSONS) assert.match(l.date, /^\d{4}(-\d{2}(-\d{2})?)?$/, l.slug);
+});
+
+test('homeModel breaks a date tie by path position, later first', () => {
+  const tied = LESSONS.map((l) => ({ ...l, date: '2026-01' }));
+  const slugs = globalThis.homeModel(tied).results.map((p) => p.slug);
+  assert.deepEqual(slugs, ['matrix-multiplication', 'riemann-hypothesis', 'navier-stokes', 'sendov', 'jacobian']);
+});
+
 test('lesson-header.js imports in Node without touching the DOM', async () => {
   await import('../../web/lesson-header.js');
   assert.equal(typeof globalThis.renderLessonHeader, 'function');

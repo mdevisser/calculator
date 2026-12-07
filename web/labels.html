@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What the labels mean</title>
+<meta name="claude:search" content="The four trust labels the Calculator Workspace puts on every math result (Refereed, Computer-checked proof, Experts say correct, Unverified claim) and what each one means in plain words.">
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<nav class="site-nav" aria-label="Site">
+  <a class="brand" href="index.html">Calculator Workspace</a>
+  <a href="index.html#results">Results</a>
+  <a href="labels.html" aria-current="page">What the labels mean</a>
+  <a href="checks.html">Checks</a>
+</nav>
+<main class="wrap">
+  <h1>What the labels mean</h1>
+  <p class="sub">Every result carries one of four labels. It says how sure anyone can be
+    that the result is right, not how important it is.</p>
+
+  <dl class="label-key">
+    <dt id="refereed"><span class="label-chip">Refereed</span></dt>
+    <dd>Published in a journal after other experts checked it.</dd>
+    <dt id="computer-checked"><span class="label-chip">Computer-checked proof</span></dt>
+    <dd>A proof-checking program such as Lean has checked every step.</dd>
+    <dt id="experts-say-correct"><span class="label-chip">Experts say correct</span></dt>
+    <dd>Named outside experts have checked it and said so publicly.</dd>
+    <dt id="unverified"><span class="label-chip unverified">Unverified claim</span></dt>
+    <dd>Nobody independent has confirmed it yet.</dd>
+  </dl>
+
+  <h2 id="unconfirmed">"Not yet confirmed against primary sources"</h2>
+  <p>We haven't yet read the original paper or post ourselves to check the label. Until
+    we have, the label comes from what others report, and it may change.</p>
+
+  <h2 id="checked-here">"✓ Checked here"</h2>
+  <p>This workspace's own exact check, in whole numbers with no rounding, confirms the
+    result. Only counterexamples can be checked this way: a proof can't be re-run here,
+    so for proofs the label carries the weight. See every check on the
+    <a href="checks.html">Checks</a> page.</p>
+
+  <footer>
+    <a href="calculator.html">Archive: the original calculator</a>
+  </footer>
+</main>
+</body>
+</html>
