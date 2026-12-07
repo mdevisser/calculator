@@ -1,6 +1,8 @@
 // Pure functions from lesson data (+ the verifier's results) to what the pages
 // render. No DOM here, so Node tests call exactly what the browser calls.
 
+const KIND_TEXT = { proof: 'Proof', counterexample: 'Counterexample' };
+
 globalThis.pathModel = function pathModel(lessons) {
   return [...lessons]
     .sort((a, b) => a.position - b.position)
@@ -9,6 +11,9 @@ globalThis.pathModel = function pathModel(lessons) {
       title: l.title,
       blurb: l.blurb,
       position: l.position,
+      kindText: KIND_TEXT[l.kind] ?? 'Other',
+      announced: l.announced,
+      claimants: l.claimants,
       labelText: globalThis.TRUST_LABELS[l.label],
       confirmed: l.confirmed,
       href: l.available ? `lessons/${l.slug}.html` : null,

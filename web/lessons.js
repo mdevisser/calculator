@@ -150,4 +150,71 @@ globalThis.LESSONS = [
       },
     ],
   },
+  {
+    slug: 'riemann-hypothesis',
+    title: 'The Riemann hypothesis',
+    blurb: 'A 17-million-line Lean proof, certified by the Lean community; no readable write-up yet',
+    position: 5,
+    kind: 'proof',
+    available: false,
+    announced: '20 November 2026',
+    claimants: "Levent Alpöge, with Anthropic's Claude",
+    // The Lean FRO/Mathlib statement certifies RH only. Alpöge also claims the
+    // generalized hypothesis for Dirichlet L-functions; that part is not certified.
+    label: 'computer-checked',
+    confirmed: false, // read 2026-12-07 via the sources below; flips once docs/sources/riemann-hypothesis.md is written
+    checkedHere: null,
+    sources: [
+      {
+        title: 'Levent Alpöge, release note (20 November 2026)',
+        url: 'https://alpo.ge/remark.pdf',
+      },
+      {
+        title: 'Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis (joint statement, 21 November 2026)',
+        url: 'https://leanprover-community.github.io/blog/posts/riemann-hypothesis/',
+      },
+      {
+        title: 'Clay Mathematics Institute, Millennium Prize Problems update (4 December 2026)',
+        url: 'https://www.claymath.org/news/millennium-prize-problems-update/',
+      },
+      {
+        title: 'Michael Rubinstein, notes on the Alpöge/Claude proof (secondary)',
+        url: 'https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/',
+      },
+    ],
+  },
+  {
+    slug: 'matrix-multiplication',
+    title: 'Matrix multiplication exponent (9/4)',
+    blurb: 'Claims the exact cost of multiplying large tables of numbers; not yet independently checked',
+    position: 6,
+    kind: 'proof',
+    available: false,
+    announced: '24 November 2026',
+    claimants: 'OpenAI (an unnamed internal model)',
+    // The 9/4 upper bound was already known and has independent expositions. The
+    // new part, the matching lower bound, has none yet, and OpenAI's Lean covers
+    // division-free circuits while the paper's model allows division.
+    label: 'unverified',
+    confirmed: false, // read 2026-12-07; flips once docs/sources/matrix-multiplication.md is written
+    checkedHere: null,
+    sources: [
+      {
+        title: 'OpenAI, The matrix multiplication exponent is nine fourths (preprint, 24 November 2026)',
+        url: 'https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf',
+      },
+      {
+        title: 'OpenAI, the preprint README and Lean scope',
+        url: 'https://github.com/openai/math/blob/main/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/README.md',
+      },
+      {
+        title: 'Doğan, Lysikov, Sakabe and Walter, Tensor value and the 9/4 bound (arXiv, upper bound only)',
+        url: 'https://arxiv.org/abs/2611.09716',
+      },
+      {
+        title: "Amir Shpilka, Exposition of OpenAI's matrix multiplication in exponent 9/4 (ECCC, upper bound only)",
+        url: 'https://eccc.weizmann.ac.il/report/2026/281/',
+      },
+    ],
+  },
 ];
