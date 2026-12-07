@@ -57,9 +57,11 @@ globalThis.lessonHeaderModel = function lessonHeaderModel(lessons, results, slug
   return {
     title: lesson.title,
     byline: `${lesson.claimants} · ${lesson.announced}`,
+    labelId: lesson.label,
     labelText: globalThis.TRUST_LABELS[lesson.label],
     confirmed: lesson.confirmed,
     checkedHere,
+    mainSource: lesson.sources[lesson.mainSource ?? 0],
     prev: link(prev),
     next: link(next),
     sources: lesson.sources,
