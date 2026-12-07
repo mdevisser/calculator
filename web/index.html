@@ -3,16 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Math Workbench</title>
+<title>Calculator Workspace</title>
+<meta name="claude:search" content="A personal workspace for following and understanding recent math results that AI helped produce. A numbered path lists each result with its kind, date, claimants and a trust label, links to plain-language lessons, and explains what each label means. Also known as a math workbench or learning path.">
 <link rel="stylesheet" href="./site.css">
 </head>
 <body>
 <div class="wrap">
-  <h1>Math Workbench</h1>
-  <p class="sub">Taking apart the big AI-era math results, one at a time.</p>
+  <h1>Calculator Workspace</h1>
+  <p class="sub">Analyzing the big math problems AI has recently taken on, one result at a time.</p>
 
   <h2>The path</h2>
+  <p class="path-note">Oldest first. Each step says what kind of claim it is, when it was made and by whom, then how sure anyone is.</p>
   <ol class="path" id="path"></ol>
+
+  <section id="labels">
+    <h2>What the labels mean</h2>
+    <dl class="label-key">
+      <dt><span class="label-chip">Refereed</span></dt>
+      <dd>Published in a journal after other experts checked it.</dd>
+      <dt><span class="label-chip">Computer-checked proof</span></dt>
+      <dd>A proof-checking program such as Lean has checked every step.</dd>
+      <dt><span class="label-chip">Experts say correct</span></dt>
+      <dd>Named outside experts have checked it and said so publicly.</dd>
+      <dt><span class="label-chip unverified">Unverified claim</span></dt>
+      <dd>Nobody independent has confirmed it yet.</dd>
+    </dl>
+    <p class="label-key-note">"Not yet confirmed against primary sources" means we haven't yet read the original paper or post ourselves to check the label.</p>
+  </section>
 
   <section id="news">
     <h2>News</h2>
@@ -46,6 +63,7 @@
 
     step.appendChild(el('span', 'num', String(p.position)));
     step.appendChild(el('span', 'title', p.title));
+    step.appendChild(el('span', 'facts', `${p.kindText} · ${p.announced} · ${p.claimants}`));
     step.appendChild(el('span', 'blurb', p.blurb));
 
     const meta = el('span', 'meta');

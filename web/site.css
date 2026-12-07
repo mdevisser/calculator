@@ -2,7 +2,7 @@
    ledger (checks.html) so the three read as one site. */
 :root {
   --paper:#eceff5; --surface:#fff; --rule:#d0d6e2; --ink:#131720; --ink-2:#4b5364;
-  --ink-3:#6b7486; --accent:#23407a; --ok:#1b6152; --ok-bg:#d3e7e1;
+  --ink-3:#5f6879; --accent:#23407a; --ok:#1b6152; --ok-bg:#d3e7e1;
   --bad:#8d3123; --bad-bg:#f2ddd8; --warn:#7a590f; --warn-bg:#eee4cb;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -49,7 +49,15 @@ code, .mono { font-family:var(--mono); font-size:.9em; }
   padding:1rem 1.25rem; color:inherit; text-decoration:none;
 }
 a.path-step:hover { border-color:var(--accent); }
-.path-step .num { font:600 1.5rem/1 var(--mono); color:var(--accent); grid-row:span 3; padding-top:.15rem; }
+.path-step .num { font:600 1.5rem/1 var(--mono); color:var(--accent); grid-row:span 4; padding-top:.15rem; }
+.path-step .facts { font:500 .75rem/1.6 var(--mono); color:var(--ink-3); letter-spacing:.02em; }
+.path-note { color:var(--ink-2); font-size:.9375rem; margin:-.5rem 0 1rem; }
+#labels { margin:0 0 2.5rem; }
+.label-key { display:grid; grid-template-columns:max-content 1fr; gap:.5rem 1rem; align-items:baseline; margin:0; }
+.label-key dt { margin:0; }
+.label-key dd { margin:0; color:var(--ink-2); font-size:.9375rem; }
+.label-key-note { color:var(--ink-3); font-size:.8125rem; margin:.75rem 0 0; }
+@media (max-width:30rem) { .label-key { grid-template-columns:1fr; } .label-key dd { margin-bottom:.5rem; } }
 .path-step .title { font-weight:600; }
 .path-step .blurb { color:var(--ink-2); font-size:.9375rem; }
 .path-step .meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
@@ -119,3 +127,7 @@ a.path-step:hover { border-color:var(--accent); }
 .sv-key-spot { color:var(--warn); }
 .sv-readout { font:.875rem/1.8 var(--mono); margin:0 0 .75rem; padding-left:1.25rem; }
 #sv-reset { font:inherit; padding:.3rem .8rem; border:1px solid var(--rule); border-radius:3px; background:var(--surface); color:var(--ink); cursor:pointer; }
+
+/* Readable measure and no one-word last lines (Impeccable: line-length, straggler) */
+.lesson p, .lesson li, .lesson dd { max-width:58ch; }
+p, li, dd { text-wrap:pretty; }

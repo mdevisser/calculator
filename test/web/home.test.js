@@ -58,3 +58,17 @@ test('the ledger moved intact', async () => {
   assert.match(ledger, /<title>Check ledger<\/title>/);
   assert.match(ledger, /href="\.\/index\.html"/);
 });
+
+test('each path step shows its fact line and the trust labels are explained', () => {
+  assert.match(html, /p\.kindText/);
+  assert.match(html, /p\.announced/);
+  assert.match(html, /p\.claimants/);
+  assert.match(html, /id="labels"/);
+  for (const name of ['Refereed', 'Computer-checked proof', 'Experts say correct', 'Unverified claim']) {
+    assert.match(html, new RegExp(name));
+  }
+});
+
+test('home carries the workspace name', () => {
+  assert.match(html, /<h1>Calculator Workspace<\/h1>/);
+});
