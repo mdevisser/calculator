@@ -81,7 +81,19 @@ a.label-chip:hover { text-decoration:underline; }
 
 /* Lessons */
 .lesson section { margin:0 0 2.25rem; }
-.lesson #trust { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-bottom:1.5rem; }
+.glance {
+  background:var(--surface); border:1px solid var(--rule);
+  border-radius:4px; padding:1rem 1.25rem; margin:1rem 0 1.5rem;
+}
+.glance .claim { font-size:1.0625rem; margin:0 0 .75rem; }
+.glance-trust { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.glance .byline { margin:.5rem 0 0; }
+.glance-source { font-size:.875rem; color:var(--ink-2); margin:.25rem 0 0; overflow-wrap:anywhere; }
+.lesson nav#toc { display:block; margin:0 0 2.5rem; font-size:.9375rem; }
+#toc .toc-title { font:500 .75rem/1.6 var(--mono); color:var(--ink-3); text-transform:uppercase; letter-spacing:.06em; margin:0 0 .25rem; }
+#toc ol { margin:0; padding-left:1.25rem; columns:2 14rem; column-gap:2rem; }
+#toc li { break-inside:avoid; }
+.lesson section[id] { scroll-margin-top:1rem; }
 .lesson nav { display:flex; justify-content:space-between; gap:1rem; font-size:.875rem; margin:0 0 2rem; }
 .lesson nav.bottom { margin:3rem 0 0; border-top:1px solid var(--rule); padding-top:1rem; }
 .math {

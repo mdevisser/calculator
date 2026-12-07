@@ -70,6 +70,17 @@ test('homeModel breaks a date tie by path position, later first', () => {
   assert.deepEqual(slugs, ['matrix-multiplication', 'riemann-hypothesis', 'navier-stokes', 'sendov', 'jacobian']);
 });
 
+test('the summary box shows a source that was read, and links the label', () => {
+  for (const l of LESSONS) {
+    const m = lessonHeaderModel(LESSONS, undefined, l.slug);
+    assert.equal(m.labelId, l.label);
+    assert.ok(l.sources.includes(m.mainSource), l.slug);
+  }
+  // Alpöge's X post was blocked to automated fetching, so the Jacobian box
+  // points at the Isabelle entry that was read.
+  assert.match(lessonHeaderModel(LESSONS, undefined, 'jacobian').mainSource.url, /isa-afp\.org/);
+});
+
 test('lesson-header.js imports in Node without touching the DOM', async () => {
   await import('../../web/lesson-header.js');
   assert.equal(typeof globalThis.renderLessonHeader, 'function');

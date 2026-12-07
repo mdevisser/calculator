@@ -16,5 +16,8 @@ for (const lesson of globalThis.LESSONS.filter((l) => l.available)) {
     assert.match(html, /\.\.\/results\.js[\s\S]*\.\.\/lessons\.js[\s\S]*\.\.\/lesson-model\.js[\s\S]*\.\.\/lesson-header\.js/);
     assert.doesNotMatch(html, /fetch\(|type="module"|innerHTML/);
     assert.match(html, new RegExp(`renderLessonHeader\\('${lesson.slug}'\\)`));
+    // Summary box first, holding the one-sentence claim, then the contents slot.
+    assert.match(html, /<section id="trust" class="glance" aria-label="At a glance">\s*<p class="claim">/);
+    assert.match(html, /<\/section>\s*<nav id="toc" aria-label="On this page"><\/nav>\s*<section id="question">/);
   });
 }

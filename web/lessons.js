@@ -4,7 +4,8 @@
 // and fetch), and Node tests import it for the same side effect.
 //
 // `date` (YYYY, YYYY-MM or YYYY-MM-DD) orders the home page newest first;
-// `startHere` puts a background lesson in its own section.
+// `startHere` puts a background lesson in its own section. `mainSource` indexes
+// the source a lesson's summary box shows (default 0): one that was read.
 //
 // `confirmed` flips to true only after the label has been checked against primary
 // sources. `checkedHere` names a fixture; the badge renders only while that
@@ -57,6 +58,7 @@ globalThis.LESSONS = [
     available: true,
     announced: '20 July 2026',
     date: '2026-07-20', // sortable: newest-first on home
+    mainSource: 1, // the X post was blocked to automated fetching; the Isabelle entry was read
     claimants: 'Levent Alpöge, crediting Akhil Mathew and Claude Fable 5',
     label: 'computer-checked',
     confirmed: true, // docs/sources/jacobian.md: Isabelle (AFP) and two Lean formalizations prove det ≡ −2 and the collision
