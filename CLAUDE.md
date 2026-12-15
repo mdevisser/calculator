@@ -42,24 +42,30 @@ These apply both in sessions and on lesson pages. The failure Michael named is
 5. **Every result carries a trust label and its sources.** The labels are `Refereed` ·
    `Computer-checked proof` · `Experts say correct` · `Unverified claim`.
 6. **Sessions update the page.** A session that produces or changes lesson content
-   writes it into the lesson page.
+   writes it into that problem's entry in `web/workspace-data.js`.
 
 ### Session workflow
 
 - When Michael says "explain <result>", start from his level, not a mathematician's.
-- Fill a lesson's `#key-idea` section (and drop its `data-pending="session"`) only once
-  he has followed the explanation in the session.
-- Flip `confirmed` to `true` in `web/lessons.js` only after reading the primary sources.
-  If they don't support the label, change the label.
-- A new result becomes a lesson only when he asks. Add it to `web/lessons.js` with
-  `available: true` once its page exists.
+- Fill a problem's `sections.key_idea` in `web/workspace-data.js` (it shows "We'll work
+  this out together in a session" while `null`) only once he has followed the
+  explanation in the session.
+- Flip `trust.confirmed` to `true` only after reading the primary sources. If they don't
+  support the label, change the label.
+- A new problem or subject is added only when he asks, as data in `web/workspace-data.js`:
+  the menu, overview and map pick it up. Any section without sourced text stays `null`
+  ("Not written yet"). Never "DRAFT, verify:" text.
+- His progress (grasp, depth, questions, notes, notebook) lives in his browser, not the
+  repo. He can export it from the workspace's "Export and import" page.
 
 ## Current Status
 
-**M1–M3 and P1–P4 are built** (P2's weekly runs are blocked; see below). The harness
-and CLI run, and the suite is green. The home page shows the learning path and the
-news, and all four lessons (Euler, Jacobian, Sendov, Navier–Stokes) are live. Their
-key ideas are still to be worked out in sessions.
+**M1–M3, P1–P5 are built** (P2's weekly runs are blocked; see below). The harness and
+CLI run, and the suite is green. The home page is now the **problem study workspace**
+(P5): a left-menu workspace with AI-era results, the seven Millennium problems and
+Euler, each with a brief, study sections, a visual and progress tracking. The four
+former lessons' text lives on in their problem pages. Every key idea is still to be
+worked out in sessions.
 
 | | Contents |
 |---|---|
@@ -68,6 +74,7 @@ key ideas are still to be worked out in sessions.
 | **P2** (built, blocked) | News watch: cards on the home page, `bin/news.js` validator, `news/ROUTINE.md`. Routine "Math news watch (calculator)" runs Mondays 08:00 Vancouver (Opus, no connectors). Its runs fail loudly until the cloud environment allows fetching web pages (Wikipedia, arXiv, …) |
 | **P3** ✅ | `jacobian/` module (exact polynomials, symbolic 3×3 determinant, collision check) on Alpöge's real map, and the Jacobian lesson with an exact try-any-point checker |
 | **P4** ✅ | Sendov lesson (drag-the-dots picture) and Navier–Stokes lesson, both from source dossiers in `docs/sources/` |
+| **P5** ✅ | Problem study workspace (`docs/superpowers/specs/2026-12-14-study-workspace-design.md`): replaces the home page and lesson pages. Millennium briefs and statuses come from the Clay pages, read 2026-12-14 |
 | **M5** | Real DGG fixtures once sourced, continuing (the real Jacobian map is in, via P3) |
 
 Plans live in `docs/superpowers/plans/`.
@@ -76,19 +83,19 @@ What is on disk:
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | home: the learning path and news cards |
-| `web/lessons/` | one story-layout lesson per result: `euler.html` (+ `euler-check.js`), `jacobian.html` (+ `jacobian-check.js`, exact BigInt fractions and dual numbers), `sendov.html` (+ `sendov-picture.js`, float math for the picture only), `navier-stokes.html` |
-| `docs/sources/` | one source dossier per lesson: every fact the page states, with URL, date retrieved, primary or secondary. Write the dossier before the page |
-| `web/lessons.js` | lesson metadata: titles, path order, trust labels, `confirmed`, `checkedHere`, sources |
-| `web/lesson-model.js` | pure functions from that data (plus `RESULTS`) to what the pages render |
-| `web/lesson-header.js` | fills a lesson's trust label, "Checked here" badge and back/next nav |
-| `web/site.css` | shared tokens and styles for home and lessons |
+| `web/index.html` | the study workspace: left menu, Today (with the news cards), subject overviews, problem pages, prerequisite map, notebook, sources, export and import |
+| `web/workspace-data.js` | **the content**: `WORKSPACE = { subjects, problems, topics }`, `TRUST_LABELS`, and the former lessons' text verbatim. Edit this to add a problem |
+| `web/workspace-model.js` | pure functions from that data plus saved progress to what the page renders |
+| `web/visuals.js` | `VISUALS`: one interactive visual per problem id |
+| `web/lessons/` | the exact checkers the visuals call: `euler-check.js`, `jacobian-check.js` (BigInt fractions and dual numbers), `sendov-picture.js` (float math for the picture only) |
+| `docs/sources/` | one source dossier per result: every fact the page states, with URL, date retrieved, primary or secondary. Write the dossier before the text |
+| `web/site.css` | shared styles for the ledger, the old calculator and the lesson pieces |
 | `web/checks.html` | the check ledger: the verifier's verdicts, the dossier/ledger layout of the old spec §9 |
 | `web/calculator.html` | the original calculator, kept and linked |
 | `news/cards.json` | news cards, the source of record; `checkedThrough` is where the next weekly run starts |
 | `news/ROUTINE.md` | the instructions the weekly cloud routine follows; edit this to change what it does |
 | `bin/news.js` | validates `news/cards.json` and writes `web/news.js`; exits 1 on any bad card |
-| `web/news.js`, `web/news-model.js` | generated card data for the page, and the pure function the home page renders it through |
+| `web/news.js`, `web/news-model.js` | generated card data, and the pure function the Today page renders it through |
 | `bin/verify.js` | CLI: `--all`, or a single `<problem>/<fixture>` |
 | `src/exact/` | `integer.js` (strict BigInt parsing, `ipow`) and `rational.js` (exact `p/q`) |
 | `src/harness/` | `schema.js`, `verdict.js`, `runner.js`, `report.js`, `registry.js` |
@@ -98,8 +105,8 @@ What is on disk:
 | `src/news/` | `cards.js`: the card rules (`validateNews`) and `newsToJs` |
 | `test/` | `node:test`, mirroring `src/` and `web/` |
 
-"Checked here" appears on a lesson only when the lesson names a fixture and that
-fixture's committed verdict is `CONFIRMED`. A test enforces this.
+"Checked here" appears on a problem only when its `checked_here` names a fixture whose
+committed verdict is `CONFIRMED`. A test enforces this.
 
 Every verdict carries a **search state** as well as a verdict: `not-required`,
 `not-reached` (settled before any search began), `complete`, or `capped`. The ledger
@@ -115,7 +122,10 @@ fixture, re-run `node bin/verify.js --all` and commit the artifacts with it.
 
 - **Node** for compute, **static pages** for presentation, opened straight from disk:
   no build step and no server.
-- **Zero runtime dependencies.** Tests use `node:test`.
+- **Zero runtime dependencies,** with one exception: the workspace page loads KaTeX
+  0.16.9 (MathML output, no stylesheet) and D3 7.8.5 from cdnjs, pinned. Without the
+  network it still works: math shows as typed, and the map falls back to its ranked
+  list. Tests use `node:test`. Lint is `node --check` on every web and bin script.
 - **Browser scripts are classic scripts that assign to `globalThis`.** `file://`
   blocks ES modules and `fetch`, so data loads by `<script src>`. Node tests import the
   same files for their side effect.
@@ -133,8 +143,9 @@ fixture, re-run `node bin/verify.js --all` and commit the artifacts with it.
   exact arithmetic and the verdict contract. Problem modules share no domain types.
 - **Not a generic conjecture framework.** Resist the urge.
 - **Every problem module exports one function:** `verify(fixture) -> Verdict`.
-- **One source of truth for lessons.** The home path and every lesson header render from
-  `web/lessons.js`, so they cannot disagree.
+- **One source of truth for content.** The menu, overviews, problem pages and map all
+  render from `web/workspace-data.js`, so they cannot disagree. Progress is kept apart
+  from it, so updating the data never loses progress.
 - **Proof lessons don't re-check the proof.** The repo can't verify Sendov or
   Navier–Stokes. For those, the trust label carries the weight, and the page says so.
 
@@ -201,7 +212,7 @@ node bin/verify.js --all
 node bin/news.js                         # validate news cards, regenerate web/news.js
 node --test                              # tests
 
-open web/index.html                      # home, no server needed
+open web/index.html                      # the study workspace, no server needed
 open web/checks.html                     # the check ledger
 python3 -m http.server 8000              # or serve, then visit /web/
 ```

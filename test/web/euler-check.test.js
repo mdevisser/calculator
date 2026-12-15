@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 
 await import('../../web/lessons/euler-check.js');
 const { checkPowerSum, splitTerms } = globalThis;
@@ -36,16 +35,6 @@ test('accepts surrounding spaces', () => {
   assert.equal(checkPowerSum(' 5 ', [' 27', '84 ', '110', '133'], ' 144').equal, true);
 });
 
-test('page: eight sections in order, key idea pending, scripts in order, no fetch', async () => {
-  const html = await readFile(new URL('../../web/lessons/euler.html', import.meta.url), 'utf8');
-  const ids = [...html.matchAll(/<section id="([a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['trust', 'question', 'found', 'check', 'key-idea', 'why', 'open', 'sources']);
-  assert.match(html, /<section id="key-idea"[^>]*data-pending="session"/);
-  assert.match(html, /We'll work this out together in a session\./);
-  assert.match(html, /\.\.\/results\.js[\s\S]*\.\.\/lessons\.js[\s\S]*\.\.\/lesson-model\.js[\s\S]*\.\.\/lesson-header\.js/);
-  assert.doesNotMatch(html, /fetch\(|type="module"/);
-  assert.match(html, /renderLessonHeader\('euler'\)/);
-});
 
 // Equality alone is not a counterexample. Euler's guess is about k >= 3, at least
 // two positive terms, and fewer than k of them, the same checks src/problems/euler
@@ -87,12 +76,4 @@ test('the old comma-separated style gets a message, not a wrong ❌', () => {
   const r = checkPowerSum('5', splitTerms('27, 84, 110, 133'), '144');
   assert.equal(r.ok, false);
   assert.match(r.message, /\+ between/);
-});
-
-test('the page shows the model\'s words and credits Frye for the 4th-power example', async () => {
-  const html = await readFile(new URL('../../web/lessons/euler.html', import.meta.url), 'utf8');
-  assert.match(html, /r\.why/);
-  assert.match(html, /splitTerms\(/);
-  assert.doesNotMatch(html, /Number\(\$\('k'\)/);
-  assert.match(html, /Frye/);
 });

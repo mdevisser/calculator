@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateNews, newsToJs } from '../src/news/cards.js';
 
-await import('../web/lessons.js');
+await import('../web/workspace-data.js');
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const cardsPath = path.resolve(ROOT, process.env.NEWS_CARDS ?? 'news/cards.json');

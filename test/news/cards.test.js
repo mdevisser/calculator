@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateNews, newsToJs, CLAIM_TYPES } from '../../src/news/cards.js';
 
-await import('../../web/lessons.js');
+await import('../../web/workspace-data.js');
 const KEYS = Object.keys(globalThis.TRUST_LABELS);
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 

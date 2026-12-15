@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-await import('../../web/lessons.js');
+await import('../../web/workspace-data.js');
 await import('../../web/news-model.js');
 const { newsModel, TRUST_LABELS } = globalThis;
 
