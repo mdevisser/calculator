@@ -49,3 +49,13 @@ test('the exact pictures do exact arithmetic', () => {
 test('the matrix picture makes no claim about the exponent beyond Strassen', () => {
   assert.doesNotMatch(body('matrix-multiplication'), /2\.37|9\/4|n\^/);
 });
+
+test('the cryptography pictures are exact and break nothing', () => {
+  for (const id of ['factoring', 'lattices']) {
+    assert.match(body(id), /class="exact"/, id);
+    assert.doesNotMatch(body(id), /✅|CONFIRMED|\b(cracked|broken)\b/i, id);
+  }
+  assert.match(body('factoring'), /modpow\(m, e, n\)/);
+  assert.match(body('factoring'), /does|617 digits/);
+  assert.match(body('lattices'), /same grid of points/);
+});

@@ -442,5 +442,107 @@
     },
   };
 
+  // ---------------- Factoring: toy RSA, exact ----------------
+  // Multiplying is one step; splitting the product back takes a search. All BigInt.
+  const isqrt = (n) => { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; };
+  const isPrime = (n) => { if (n < 2n) return false; for (let d = 2n; d * d <= n; d++) if (n % d === 0n) return false; return true; };
+  const modpow = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+  const modinv = (a, m) => { let [r0, r1, s0, s1] = [m, a % m, 0n, 1n]; while (r1) { const q2 = r0 / r1; [r0, r1] = [r1, r0 - q2 * r1]; [s0, s1] = [s1, s0 - q2 * s1]; } return r0 === 1n ? ((s0 % m) + m) % m : null; };
+  const big = (n) => n.toLocaleString('en-US');
+  V.factoring = {
+    title: 'Easy one way, hard the other',
+    mount(el) {
+      el.innerHTML = `<p class="q">RSA builds a lock from two secret primes. Multiplying them takes one step. Anyone who can split the product back into the two primes can make the key and read the message. Try it with small primes, then play the attacker.</p>
+        <div class="ctrls"><label>Prime p <input type="text" inputmode="numeric" class="f-p" value="1009" size="10"></label><label>Prime q <input type="text" inputmode="numeric" class="f-q" value="1013" size="10"></label><label>Message (a number) <input type="text" inputmode="numeric" class="f-m" value="42" size="10"></label></div>
+        <p class="out f-out" aria-live="polite"></p>
+        <div class="ctrls"><button type="button" class="btn f-attack">Play the attacker: split n</button></div>
+        <p class="out f-att" aria-live="polite"></p>
+        <p class="q" style="margin-top:12px">The attacker here tries every divisor in turn. Each extra digit in the smaller prime makes that about ten times more work. Real attacks use a far better method (the number field sieve), but sizes still win: the public record, RSA-896 (270 digits), took about 30 GPU-years, and keys in use are RSA-2048 (617 digits).</p>
+        <p class="exact">Exact whole-number arithmetic (BigInt). Primes are limited to 9 digits so the attacker finishes.</p>`;
+      const get = (cls) => q(el, cls).value.trim().replace(/[\s,]/g, '');
+      let state2 = null;
+      function update() {
+        q(el, '.f-att').textContent = '';
+        const out = q(el, '.f-out');
+        const [ps, qs, ms] = [get('.f-p'), get('.f-q'), get('.f-m')];
+        if (![ps, qs, ms].every((s) => /^\d{1,9}$/.test(s))) { out.innerHTML = '<span class="no">Use whole numbers, up to 9 digits each.</span>'; state2 = null; return; }
+        const [p, r, m] = [BigInt(ps), BigInt(qs), BigInt(ms)];
+        if (!isPrime(p) || !isPrime(r)) { out.innerHTML = `<span class="no">${!isPrime(p) ? big(p) : big(r)} isn't prime. Try 1009, 7919 or 104729.</span>`; state2 = null; return; }
+        if (p === r) { out.innerHTML = '<span class="no">Use two different primes.</span>'; state2 = null; return; }
+        const n = p * r, phi = (p - 1n) * (r - 1n);
+        const e = [65537n, 257n, 17n, 5n, 3n].find((x) => x < phi && modinv(x, phi) !== null);
+        if (!e) { out.innerHTML = '<span class="no">Those primes are too small for a key. Try bigger ones.</span>'; state2 = null; return; }
+        if (m >= n) { out.innerHTML = `<span class="no">The message must be smaller than n = ${big(n)}.</span>`; state2 = null; return; }
+        const d = modinv(e, phi), c = modpow(m, e, n), back = modpow(c, d, n);
+        state2 = { n, p, r };
+        out.innerHTML = `<b>Public lock:</b> n = p × q = ${big(n)}, with e = ${e} <span class="m">(one multiplication)</span><br><b>Secret key:</b> d = ${big(d)} <span class="m">(needs p and q)</span><br><b>Locked message:</b> ${big(c)}<br><b>Unlocked with d:</b> ${big(back)} ${back === m ? '<span class="yes">✓ the original message</span>' : '<span class="no">✗</span>'}`;
+      }
+      q(el, '.f-attack').addEventListener('click', () => {
+        if (!state2) return;
+        const { n, p, r } = state2;
+        let tries = 0n, found = null;
+        const lim = isqrt(n);
+        for (let dv = 2n; dv <= lim; dv++) { tries++; if (n % dv === 0n) { found = dv; break; } }
+        const small = p < r ? p : r;
+        q(el, '.f-att').innerHTML = found === small
+          ? `<b>Split it:</b> ${big(n)} = ${big(found)} × ${big(n / found)} after <b>${big(tries)}</b> divisions <span class="m">(against 1 multiplication to build it)</span>`
+          : '<span class="no">No divisor found.</span>';
+      });
+      el.addEventListener('input', update);
+      update();
+    },
+  };
+
+  // ---------------- Lattices: a short step hidden by a bad basis ----------------
+  V.lattices = {
+    title: 'Find the shortest step',
+    mount(el) {
+      el.innerHTML = `<p class="q">A lattice is every point you can reach by whole-number steps along two arrows (in real systems, hundreds). The same grid can be described by short, square arrows or by long, skewed ones. Given only the long ones, finding the shortest step means searching. Lattice encryption bets that, in hundreds of dimensions, no one can do that search fast.</p>
+        <svg viewBox="0 0 720 380" role="img" aria-label="A lattice of points with two basis arrows"></svg>
+        <div class="ctrls"><button type="button" class="btn ghost l-bad" aria-pressed="true">Long, skewed arrows</button><button type="button" class="btn ghost l-good" aria-pressed="false">Short, square arrows</button><button type="button" class="btn l-find">Search for the shortest step</button></div>
+        <p class="out l-out" aria-live="polite"></p>
+        <p class="exact">Exact whole-number arithmetic. Both pairs of arrows make exactly the same grid of points.</p>`;
+      const GOOD = [[5, 1], [-2, 6]];
+      const BAD = [[31, 19], [13, 9]]; // 7·g1 + 2·g2 and 3·g1 + g2: same lattice (determinant ±1 change)
+      let basis = BAD, best = null;
+      const svg = q(el, 'svg');
+      function draw() {
+        const W = 720, H = 380, S = 9, cx = W / 2, cy = H / 2;
+        const X = (x) => cx + x * S, Y = (y) => cy - y * S;
+        let s = `<defs><marker id="lt-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--acc)"/></marker><marker id="lt-ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--acc2)"/></marker></defs>`;
+        for (let i = -12; i <= 12; i++) for (let j = -12; j <= 12; j++) {
+          const x = i * GOOD[0][0] + j * GOOD[1][0], y = i * GOOD[0][1] + j * GOOD[1][1];
+          if (Math.abs(X(x) - cx) < W / 2 - 6 && Math.abs(Y(y) - cy) < H / 2 - 6) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="2.6" fill="var(--mute)"/>`;
+        }
+        for (const v of basis) s += `<line x1="${cx}" y1="${cy}" x2="${X(v[0])}" y2="${Y(v[1])}" stroke="var(--acc)" stroke-width="3" marker-end="url(#lt-ar)"/>`;
+        if (best) s += `<line x1="${cx}" y1="${cy}" x2="${X(best[0])}" y2="${Y(best[1])}" stroke="var(--acc2)" stroke-width="4" marker-end="url(#lt-ar2)"/>`;
+        s += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/>`;
+        svg.innerHTML = s;
+      }
+      const setBasis = (b) => {
+        basis = b; best = null;
+        q(el, '.l-bad').setAttribute('aria-pressed', String(b === BAD));
+        q(el, '.l-good').setAttribute('aria-pressed', String(b === GOOD));
+        q(el, '.l-out').innerHTML = `<b>Arrows:</b> (${b[0].join(', ')}) and (${b[1].join(', ')}), squared lengths ${b[0][0] ** 2 + b[0][1] ** 2} and ${b[1][0] ** 2 + b[1][1] ** 2}`;
+        draw();
+      };
+      q(el, '.l-bad').addEventListener('click', () => setBasis(BAD));
+      q(el, '.l-good').addEventListener('click', () => setBasis(GOOD));
+      q(el, '.l-find').addEventListener('click', () => {
+        let tries = 0, bestLen = Infinity, bi = 0, bj = 0;
+        const R = 25;
+        for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) {
+          if (!i && !j) continue;
+          tries++;
+          const x = i * basis[0][0] + j * basis[1][0], y = i * basis[0][1] + j * basis[1][1], len = x * x + y * y;
+          if (len < bestLen) { bestLen = len; best = [x, y]; bi = i; bj = j; }
+        }
+        q(el, '.l-out').innerHTML = `<b>Shortest step found:</b> (${best.join(', ')}), squared length ${bestLen} = ${bi} × first arrow + ${bj} × second arrow<br><b>Combinations tried:</b> ${tries.toLocaleString('en-US')} in 2 dimensions. Searching like this grows explosively with dimension. Real attacks use cleverer methods, and how fast those can get is exactly what Anthropic\'s results and the review group are about.`;
+        draw();
+      });
+      setBasis(BAD);
+    },
+  };
+
   globalThis.VISUALS = V;
 })();

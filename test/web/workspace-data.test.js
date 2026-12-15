@@ -209,3 +209,25 @@ test('matrix multiplication stays unwritten and unconfirmed until its sources ar
   assert.equal(m.trust.confirmed, false);
   assert.equal(m.sections.plain, null);
 });
+
+// ---------- Cryptography: docs/sources/cryptography.md, read 2026-12-14 ----------
+test('cryptography: the RSA rumor stays a rumor, and nothing claims encryption is broken', () => {
+  const f = byId('factoring');
+  const l = byId('lattice-encryption');
+  assert.equal(f.subject, 'cryptography');
+  assert.equal(f.status, 'open');
+  assert.match(f.status_label, /RSA-2048 not factored/);
+  assert.equal(f.trust.label, 'unverified');
+  for (const p of [f, l]) {
+    const text = textOf(p);
+    assert.doesNotMatch(text, /\b(is|was|been|got) (cracked|broken)\b|\b(cracked|broke) (RSA|encryption|the)\b/i, p.id);
+    assert.ok(p.sections.approaches.some((a) => a.claim), `${p.id} marks the AI claim as a claim`);
+  }
+  const text = textOf(f);
+  assert.match(text, /does not impact the security of deployed RSA-2048 keys/);
+  assert.match(text, /I don't know how much to credit this/);
+  assert.match(text, /no lab, paper or factored RSA-2048 key has been published/);
+  assert.match(textOf(l), /requires vastly more computation than the best previously known attacks/);
+  assert.equal(l.trust.confirmed, false, 'only the READMEs were read');
+  for (const p of [f, l]) assert.match(p.brief_source, /docs\/sources\/cryptography\.md/);
+});

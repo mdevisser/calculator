@@ -45,6 +45,11 @@ globalThis.WORKSPACE = {
       "id": "background",
       "name": "Background",
       "blurb": "Older results that show how a counterexample gets checked."
+    },
+    {
+      "id": "cryptography",
+      "name": "Cryptography",
+      "blurb": "The math that keeps messages secret, and what AI has (and hasn't) done to it. As of 14 Dec 2026 no AI result has broken encryption in use."
     }
   ],
   "problems": [
@@ -827,6 +832,189 @@ globalThis.WORKSPACE = {
           }
         ]
       }
+    },
+    {
+      "id": "factoring",
+      "subject": "cryptography",
+      "title": "Factoring and RSA",
+      "short": "Factoring and RSA",
+      "field": "Number theory / cryptography",
+      "status": "open",
+      "status_label": "Open: RSA-2048 not factored",
+      "kind": "Rumor and records",
+      "announced": "November 2026",
+      "claimants": "Rumors relayed by Scott Aaronson; record by Stephen Weis with Claude",
+      "solved_by": null,
+      "year_posed": null,
+      "trust": {
+        "label": "unverified",
+        "confirmed": true,
+        "about": "the rumored fast factoring method, which no lab has published"
+      },
+      "checked_here": null,
+      "prerequisites": [
+        "public-key-cryptography",
+        "integer-factoring"
+      ],
+      "related": [
+        "p-vs-np",
+        "lattice-encryption"
+      ],
+      "difficulty_to_understand": 2,
+      "visual": "factoring",
+      "brief": "<p>RSA, the encryption behind much of the internet, rests on a bet: multiplying two huge prime numbers is easy, but splitting the product back into those primes is not. Nobody has proved that splitting is hard. Whether a fast method exists is an open question.</p><p>The latest news is a rumor, not a result. On 24 November Scott Aaronson wrote that he had heard \"many, many rumors\" that AI labs are \"sitting on Factoring in P\" (a fast method), added \"I don't know how much to credit this\", and later asked people to stop citing him as an authority for it. As of 14 December no lab, paper or factored RSA-2048 key has been published.</p><p>What has been published is smaller. On 19 September Stephen Weis factored RSA-896, the largest public record, using Claude to port existing factoring software to graphics cards; he writes that it \"does not impact the security of deployed RSA-2048 keys.\" And a Google research paper claims a provable factoring algorithm, a theoretical result that doesn't mention RSA.</p>",
+      "brief_source": "Stephen Weis's RSA-896 post, Scott Aaronson's blog (24 and 27 Nov), the Google Research README (read 14 Dec 2026); docs/sources/cryptography.md",
+      "sections": {
+        "plain": null,
+        "formal": null,
+        "why_matters": null,
+        "why_hard": null,
+        "approaches": [
+          {
+            "year": 2026,
+            "who": "Stephen Weis, with Claude",
+            "what": "Factors RSA-896, the largest public record, with the existing number field sieve on GPUs (19 September). No new algorithm."
+          },
+          {
+            "year": 2026,
+            "who": "Google Research (Cogentic, Gemini 4)",
+            "what": "Claims a provable factoring algorithm, time L[1/3, 105]. Theoretical; no RSA impact claimed. Lean proof not yet released.",
+            "claim": true
+          },
+          {
+            "year": 2026,
+            "who": "Scott Aaronson, relaying rumors",
+            "what": "Rumors that labs have fast factoring (24 November). No lab, paper or factored key.",
+            "claim": true
+          }
+        ],
+        "approaches_text": "<p>No result so far changes the security of RSA-2048. The record RSA-896 used the existing method, faster hardware and AI-written GPU code. Its author notes that RSA-1024 keys \"are vulnerable to many actors with data center-level fleets of GPUs\", a statement about computing power, not a new break.</p><p>Aaronson's 27 November post says he has \"specific information that the labs will soon release a major breakthrough in theoretical cryptanalysis\", which \"will not lead to imminent danger for any currently deployed cryptosystems.\"</p>",
+        "key_idea": null,
+        "still_open": "<p>Whether any fast way to factor exists. And what Aaronson's promised \"breakthrough in theoretical cryptanalysis\" turns out to be.</p>",
+        "people": "<p>Scott Aaronson (relayed the rumors, then asked not to be cited for them). Stephen Weis (RSA-896). The original RSA paper is by Rivest, Shamir and Adleman (not read here yet).</p>",
+        "questions": [],
+        "sources": [
+          {
+            "title": "Stephen A. Weis, RSA-896 (September 2026)",
+            "url": "https://saweis.net/posts/rsa-896.html",
+            "kind": "primary",
+            "note": "read 14 Dec 2026"
+          },
+          {
+            "title": "Scott Aaronson, comment #23 on \"I've been drinking wine in my kitchen\" (24 November 2026)",
+            "url": "https://scottaaronson.blog/?p=10362",
+            "kind": "primary",
+            "note": "read 14 Dec 2026"
+          },
+          {
+            "title": "Scott Aaronson, \"Every call\" (27 November 2026)",
+            "url": "https://scottaaronson.blog/?p=10387",
+            "kind": "primary",
+            "note": "read 14 Dec 2026"
+          },
+          {
+            "title": "Google Research, Unconditional Integer Factorization in Time L_N[1/3, O(1)] (README)",
+            "url": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/integer_factorization/README.md",
+            "kind": "primary",
+            "note": "read 14 Dec 2026; README only, paper not read"
+          },
+          {
+            "title": "CoinDesk, Top cryptographers prepare for AI advances as rumors of encryption breakthroughs spread (29 November 2026)",
+            "url": "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption",
+            "kind": "secondary"
+          },
+          {
+            "title": "HackerNoon, Did AI Break RSA-2048? Here's What the Evidence Actually Says",
+            "url": "https://hackernoon.com/did-ai-break-rsa-2048-heres-what-the-evidence-actually-says",
+            "kind": "secondary"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lattice-encryption",
+      "subject": "cryptography",
+      "title": "Lattice encryption (post-quantum)",
+      "short": "Lattice encryption",
+      "field": "Cryptography",
+      "status": "open",
+      "status_label": "Standards not broken (CIRG, 30 Nov)",
+      "kind": "Attack algorithm",
+      "announced": "November 2026",
+      "claimants": "Anthropic (an internal research Claude model)",
+      "solved_by": null,
+      "year_posed": null,
+      "trust": {
+        "label": "unverified",
+        "confirmed": false,
+        "about": "Anthropic's lattice results; the review group assessed their impact, not their correctness"
+      },
+      "checked_here": null,
+      "prerequisites": [
+        "lattices",
+        "public-key-cryptography"
+      ],
+      "related": [
+        "factoring"
+      ],
+      "difficulty_to_understand": 4,
+      "visual": "lattices",
+      "brief": "<p>The encryption chosen to replace RSA, built to resist future quantum computers, rests on lattices: regular grids of points in hundreds of dimensions. NIST's standards for it are called ML-KEM and ML-DSA.</p><p>On 16 November Anthropic shared results on lattice cryptography, found by an internal Claude model, with a group of cryptographers. Anthropic says the results are asymptotic and the algorithms \"are not practical\" for ML-KEM and ML-DSA. The cryptographers' review group (CIRG) found that on those standards the attack \"requires vastly more computation than the best previously known attacks\", and recommends continuing the move to post-quantum cryptography.</p>",
+      "brief_source": "Anthropic's lattices README and the CIRG statement of 30 Nov 2026 (read 14 Dec 2026); docs/sources/cryptography.md",
+      "sections": {
+        "plain": null,
+        "formal": null,
+        "why_matters": null,
+        "why_hard": null,
+        "approaches": [
+          {
+            "year": 2026,
+            "who": "Anthropic (internal Claude model)",
+            "what": "Shares lattice cryptanalysis results with cryptographers (16 November). Asymptotic; not practical for ML-KEM and ML-DSA.",
+            "claim": true
+          },
+          {
+            "year": 2026,
+            "who": "Cryptography Incident Review Group (21 cryptographers)",
+            "what": "Initial assessment: the attack needs vastly more computation than known attacks on the NIST standards (30 November)."
+          },
+          {
+            "year": 2026,
+            "who": "Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI, Oracle",
+            "what": "Joint statement urging faster migration to post-quantum cryptography (2 December)."
+          }
+        ],
+        "approaches_text": null,
+        "key_idea": null,
+        "still_open": "<p>The papers themselves haven't been read here yet, only Anthropic's summary and the review group's assessment.</p>",
+        "people": "<p>The review group's 21 members serve \"in a personal capacity\" and include Dan Boneh, Matthew Green, Nadia Heninger, Yael Tauman Kalai and Vinod Vaikuntanathan. It names no chair.</p>",
+        "questions": [],
+        "sources": [
+          {
+            "title": "Anthropic, formal-math: lattices (README)",
+            "url": "https://github.com/anthropics/formal-math/blob/main/lattices/README.md",
+            "kind": "primary",
+            "note": "read 14 Dec 2026; README only, papers not read"
+          },
+          {
+            "title": "Cryptography Incident Review Group, Initial Assessment of Anthropic's Findings on Lattice Cryptography (30 November 2026)",
+            "url": "https://cirg.org/statements/1/",
+            "kind": "primary",
+            "note": "read 14 Dec 2026"
+          },
+          {
+            "title": "Joint statement on post-quantum cryptography (2 December 2026)",
+            "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/",
+            "kind": "primary",
+            "note": "read 14 Dec 2026"
+          },
+          {
+            "title": "PostQuantumSecurity, Did AI Break RSA? (3 December 2026)",
+            "url": "https://www.postquantumsecurity.org/publications/anthropic_analysis.html",
+            "kind": "secondary"
+          }
+        ]
+      }
     }
   ],
   "topics": [
@@ -985,6 +1173,32 @@ globalThis.WORKSPACE = {
       "blurb": "The physics of fields and particles, where Yang–Mills lives.",
       "depends_on": [
         "pdes",
+        "linear-algebra"
+      ]
+    },
+    {
+      "id": "public-key-cryptography",
+      "name": "Public-key cryptography",
+      "blurb": "Locks anyone can close but only the key holder can open, like RSA.",
+      "depends_on": [
+        "modular-arithmetic",
+        "prime-numbers"
+      ]
+    },
+    {
+      "id": "integer-factoring",
+      "name": "Factoring algorithms",
+      "blurb": "Ways to split a number into primes, from trial division to the number field sieve.",
+      "depends_on": [
+        "prime-numbers",
+        "computational-complexity"
+      ]
+    },
+    {
+      "id": "lattices",
+      "name": "Lattices",
+      "blurb": "Regular grids of points in many dimensions, and the hard problem of finding short steps between them.",
+      "depends_on": [
         "linear-algebra"
       ]
     }
